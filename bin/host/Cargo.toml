@@ -25,6 +25,9 @@ rsp-mpt.workspace = true
 # alloy
 alloy-provider.workspace = true
 
+# redis
+redis.workspace = true
+
 # sp1
 sp1-sdk = { version = "4.1.7" }
 
