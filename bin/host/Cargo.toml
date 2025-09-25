@@ -29,7 +29,7 @@ alloy-provider.workspace = true
 redis.workspace = true
 
 # sp1
-sp1-sdk = { version = "4.1.7" }
+sp1-sdk = { version = "4.1.7", features = ["cuda"] }
 
 [build-dependencies]
 sp1-build = { version = "4.1.7" }

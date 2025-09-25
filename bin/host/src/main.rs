@@ -96,10 +96,10 @@ async fn main() -> eyre::Result<()> {
 
     // Generate the proof.
     let client =
-        tokio::task::spawn_blocking(|| ProverClient::builder().cpu().build()).await.unwrap();
+        tokio::task::spawn_blocking(|| ProverClient::builder().cuda().build()).await.unwrap();
 
     // Setup the proving key and verification key.
-    let (pk, _vk) = client.setup(match variant {
+    let (pk, vk) = client.setup(match variant {
         ChainVariant::Ethereum => include_elf!("rsp-client-eth"),
     });
 
@@ -110,8 +110,18 @@ async fn main() -> eyre::Result<()> {
 
     // Only execute the program.
     let (_public_values, execution_report) = client.execute(&pk.elf, &stdin).run().unwrap();
-
     println!("execution_report: {}", execution_report);
+
+    let proof = client
+        .prove(&pk, &stdin)
+        .compressed()
+        .run()
+        .expect("proving failed");
+    
+    println!("proof generation succeeded, let's veify it.");
+    client.verify(&proof, &vk)
+        .expect("verification failed");
+
 
     if let Some(dump_dir) = args.dump_dir {
         let dump_dir = dump_dir.join(format!("{}", args.block_number));
